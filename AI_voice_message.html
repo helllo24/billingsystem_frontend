@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Voice Message</title>
+</head>
+<link rel="stylesheet"  href="style.css">
+<body>
+    
+    <button type="button" id="start" >Start </button>
+    <button type="button" id="stop" >Stop </button>
+
+    
+   <input type="file" id="audioFile" accept="audio/*">
+     
+</body>
+<script>
+
+    // document.getElementById("audioFile").addEventListener("change", async  function(event){
+
+    //     const file = new 
+
+    //  const res =   fetch("http://localhost:8080/Bill/askvoiceBil",
+    //   {
+
+    //         method: "POST",
+    //         body : formData
+    //     });
+
+    //     const data = res.json();
+
+    //     console.log(data);
+
+
+    //     alert("Bill Generated");
+
+
+
+
+
+    // })
+
+
+ 
+    
+
+
+
+let mediaRecorder;
+let audioChunks = [];
+
+document.getElementById("start").onclick = async () => {
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true
+    });
+
+    mediaRecorder = new MediaRecorder(stream);
+
+    audioChunks = [];
+
+    mediaRecorder.ondataavailable = (event) => {
+
+        console.log("chunk received");
+
+        if (event.data.size > 0) {
+            audioChunks.push(event.data);
+        }
+    };
+
+    mediaRecorder.start();
+
+    console.log("recording started");
+};
+
+document.getElementById("stop").onclick = () => {
+
+    mediaRecorder.stop();
+
+    console.log("recording stopped");
+
+    mediaRecorder.onstop = async () => {
+
+        console.log(audioChunks);
+
+        const audioBlob = new Blob(audioChunks, {
+            type: "audio/webm"
+        });
+
+        console.log("blob size:", audioBlob.size);
+
+        const formData = new FormData();
+
+        formData.append("file", audioBlob, "voice.webm");
+
+        const response = await fetch(
+            "http://localhost:8080/Bill/askvoiceBill",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        console.log(data);
+        alert("Bill Generated ");
+    };
+};
+
+
+
+
+
+
+
+    </script>
+
+</html>
