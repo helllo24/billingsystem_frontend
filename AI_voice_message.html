@@ -1,120 +1,564 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Voice Message</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Voice Message - AI Billing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.35);
+      --accent: #a855f7;
+      --danger: #ef4444;
+      --danger-glow: rgba(239, 68, 68, 0.4);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Ambient Glow */
+    .ambient-glow {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, var(--primary-glow) 0%, rgba(0,0,0,0) 70%);
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Navigation */
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 5%;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .back-btn:hover {
+      color: #fff;
+    }
+
+    /* Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: auto;
+      padding: 2.5rem 1.5rem;
+      width: 100%;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: 100px;
+      font-size: 0.85rem;
+      color: #c7d2fe;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      background: #818cf8;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #818cf8;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -1px;
+      margin-bottom: 0.75rem;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 40%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Interactive Interface Card */
+    .studio-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 3rem 2rem;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    /* Visualizer & Mic Area */
+    .mic-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: var(--danger-glow);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .recording .pulse-ring {
+      animation: pulse 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    .mic-button {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px var(--primary-glow);
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .mic-button:hover {
+      transform: scale(1.05);
+    }
+
+    .mic-button.recording {
+      background: linear-gradient(135deg, #ef4444, #f43f5e);
+      box-shadow: 0 10px 25px var(--danger-glow);
+    }
+
+    .mic-button svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    /* Waveform Animation */
+    .waveform {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+      opacity: 0.3;
+      transition: opacity 0.3s;
+    }
+
+    .waveform.active {
+      opacity: 1;
+    }
+
+    .wave-bar {
+      width: 4px;
+      height: 8px;
+      background: #818cf8;
+      border-radius: 4px;
+      transition: height 0.2s ease;
+    }
+
+    .waveform.active .wave-bar {
+      animation: wave 1s ease-in-out infinite alternate;
+    }
+
+    .waveform.active .wave-bar:nth-child(2) { animation-delay: 0.2s; }
+    .waveform.active .wave-bar:nth-child(3) { animation-delay: 0.4s; }
+    .waveform.active .wave-bar:nth-child(4) { animation-delay: 0.1s; }
+    .waveform.active .wave-bar:nth-child(5) { animation-delay: 0.3s; }
+
+    @keyframes wave {
+      0% { height: 6px; }
+      100% { height: 26px; }
+    }
+
+    /* Timer / Status */
+    .status-text {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .timer {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: none;
+    }
+
+    .timer.active {
+      display: block;
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      gap: 1rem;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--card-border);
+    }
+
+    /* Custom File Upload */
+    .upload-zone {
+      width: 100%;
+      border: 2px dashed var(--card-border);
+      border-radius: 14px;
+      padding: 1.5rem 1rem;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.01);
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.05);
+    }
+
+    .upload-zone svg {
+      color: var(--text-muted);
+    }
+
+    .upload-zone span {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .upload-zone span strong {
+      color: #818cf8;
+    }
+
+    #audioFile {
+      display: none;
+    }
+
+    /* Controls (Action Buttons) */
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-stop {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-stop:hover:not(:disabled) {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .btn-stop:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
-<link rel="stylesheet"  href="style.css">
 <body>
+
+  <div class="ambient-glow"></div>
+
+  <nav>
+    <a href="home.html" class="back-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      Back to Dashboard
+    </a>
+  </nav>
+
+  <main class="container">
+    <div class="badge">
+      <span class="badge-dot"></span> Speech-To-Invoice Engine
+    </div>
     
-    <button type="button" id="start" >Start </button>
-    <button type="button" id="stop" >Stop </button>
+    <h1><span class="gradient-text">Voice Direct Billing</span></h1>
+    <p class="subtitle">Record your voice instruction or upload an existing audio file to generate an intelligent bill automatically.</p>
 
-    
-   <input type="file" id="audioFile" accept="audio/*">
-     
-</body>
-<script>
+    <div class="studio-card">
+      
+      <div class="mic-container" id="micWrapper">
+        <div class="pulse-ring"></div>
+        <button type="button" class="mic-button" id="start">
+          <svg id="micIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+      </div>
 
-    // document.getElementById("audioFile").addEventListener("change", async  function(event){
+      <div class="waveform" id="waveform">
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+      </div>
 
-    //     const file = new 
+      <div>
+        <p class="status-text" id="statusLabel">Click the mic or button below to begin</p>
+        <p class="timer" id="recordingTimer">00:00</p>
+      </div>
 
-    //  const res =   fetch("http://localhost:8080/Bill/askvoiceBil",
-    //   {
+      <div class="btn-group">
+        <button type="button" id="startBtnAction" class="btn btn-primary">Start Recording</button>
+        <button type="button" id="stop" class="btn btn-stop" disabled>Stop & Generate</button>
+      </div>
 
-    //         method: "POST",
-    //         body : formData
-    //     });
+      <div class="divider">or upload audio</div>
 
-    //     const data = res.json();
+      <label class="upload-zone" for="audioFile">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span id="uploadLabel">Drop your audio file or <strong>browse</strong></span>
+        <input type="file" id="audioFile" accept="audio/*">
+      </label>
 
-    //     console.log(data);
+    </div>
+  </main>
 
+  <script>
+    let mediaRecorder;
+    let audioChunks = [];
+    let timerInterval;
+    let secondsElapsed = 0;
 
-    //     alert("Bill Generated");
+    const startBtn = document.getElementById("start");
+    const startBtnAction = document.getElementById("startBtnAction");
+    const stopBtn = document.getElementById("stop");
+    const micWrapper = document.getElementById("micWrapper");
+    const waveform = document.getElementById("waveform");
+    const statusLabel = document.getElementById("statusLabel");
+    const recordingTimer = document.getElementById("recordingTimer");
+    const audioFileInput = document.getElementById("audioFile");
+    const uploadLabel = document.getElementById("uploadLabel");
 
+    // Unified function to handle backend API dispatch
+    async function sendAudioToBackend(fileBlob, fileName = "voice.webm") {
+      const formData = new FormData();
+      formData.append("file", fileBlob, fileName);
 
+      statusLabel.textContent = "Processing audio with AI...";
 
-
-
-    // })
-
-
- 
-    
-
-
-
-let mediaRecorder;
-let audioChunks = [];
-
-document.getElementById("start").onclick = async () => {
-
-    const stream = await navigator.mediaDevices.getUserMedia({
-        audio: true
-    });
-
-    mediaRecorder = new MediaRecorder(stream);
-
-    audioChunks = [];
-
-    mediaRecorder.ondataavailable = (event) => {
-
-        console.log("chunk received");
-
-        if (event.data.size > 0) {
-            audioChunks.push(event.data);
-        }
-    };
-
-    mediaRecorder.start();
-
-    console.log("recording started");
-};
-
-document.getElementById("stop").onclick = () => {
-
-    mediaRecorder.stop();
-
-    console.log("recording stopped");
-
-    mediaRecorder.onstop = async () => {
-
-        console.log(audioChunks);
-
-        const audioBlob = new Blob(audioChunks, {
-            type: "audio/webm"
+      try {
+        const response = await fetch("http://localhost:8080/Bill/askvoiceBill", {
+          method: "POST",
+          body: formData
         });
 
-        console.log("blob size:", audioBlob.size);
-
-        const formData = new FormData();
-
-        formData.append("file", audioBlob, "voice.webm");
-
-        const response = await fetch(
-            "http://localhost:8080/Bill/askvoiceBill",
-            {
-                method: "POST",
-                body: formData
-            }
-        );
+        if (!response.ok) {
+          throw new Error(`Server returned ${response.status}`);
+        }
 
         const data = await response.json();
-
         console.log(data);
-        alert("Bill Generated ");
+        alert("🎉 Bill Generated Successfully!");
+      } catch (err) {
+        console.error(err);
+        alert("❌ Error generating bill. Please verify your backend server.");
+      } finally {
+        resetUI();
+      }
+    }
+
+    function startTimer() {
+      secondsElapsed = 0;
+      recordingTimer.textContent = "00:00";
+      recordingTimer.classList.add("active");
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+        const secs = String(secondsElapsed % 60).padStart(2, '0');
+        recordingTimer.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      recordingTimer.classList.remove("active");
+    }
+
+    function resetUI() {
+      stopTimer();
+      micWrapper.classList.remove("recording");
+      startBtn.classList.remove("recording");
+      waveform.classList.remove("active");
+      statusLabel.textContent = "Click the mic or button below to begin";
+      startBtnAction.disabled = false;
+      stopBtn.disabled = true;
+    }
+
+    // Start Recording Handler
+    const handleStart = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+          await sendAudioToBackend(audioBlob, "voice.webm");
+          // Stop mic access track
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start();
+        
+        // UI updates
+        micWrapper.classList.add("recording");
+        startBtn.classList.add("recording");
+        waveform.classList.add("active");
+        statusLabel.textContent = "Listening to voice instruction...";
+        startBtnAction.disabled = true;
+        stopBtn.disabled = false;
+        startTimer();
+
+      } catch (err) {
+        console.error(err);
+        alert("Microphone permission denied or not supported.");
+      }
     };
-};
 
+    // Stop Recording Handler
+    const handleStop = () => {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+        statusLabel.textContent = "Finalizing recording...";
+        stopBtn.disabled = true;
+      }
+    };
 
+    // File Upload Handler
+    audioFileInput.addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        uploadLabel.innerHTML = `Selected: <strong>${file.name}</strong>`;
+        await sendAudioToBackend(file, file.name);
+      }
+    });
 
-
-
-
-
-    </script>
-
+    startBtn.onclick = handleStart;
+    startBtnAction.onclick = handleStart;
+    stopBtn.onclick = handleStop;
+  </script>
+</body>
 </html>

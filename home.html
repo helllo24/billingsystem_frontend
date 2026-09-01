@@ -1,65 +1,400 @@
- <!DOCTYPE html>
- <html lang="en">
- <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Billing System</title>
-    <link rel="stylesheet" href="style.css">
- </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Power Billing System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-hover-border: rgba(99, 102, 241, 0.5);
+      --primary: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.35);
+      --accent: #a855f7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient background glow */
+    .ambient-glow {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, var(--primary-glow) 0%, rgba(0,0,0,0) 70%);
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Navigation */
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 5%;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    .nav-links .btn-signup {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      padding: 0.55rem 1.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      transition: all 0.25s ease;
+    }
+
+    .nav-links .btn-signup:hover {
+      background: #fff;
+      color: var(--bg-dark);
+      border-color: #fff;
+    }
+
+    /* Main Section */
+    .hero {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 1.5rem 3rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: 100px;
+      font-size: 0.85rem;
+      color: #c7d2fe;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      background: #818cf8;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #818cf8;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 1.25rem;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 40%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      max-width: 600px;
+      margin: 0 auto 3.5rem;
+      line-height: 1.6;
+    }
+
+    /* Feature Cards */
+    .features-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .card-link {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .feature-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 2.25rem 2rem;
+      text-align: left;
+      backdrop-filter: blur(16px);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--card-hover-border);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4), 0 0 24px var(--primary-glow);
+    }
+
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      color: #818cf8;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover .card-icon {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+
+    .feature-card h3 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.3px;
+    }
+
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* CTA Buttons */
+    .cta-buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      padding: 0.9rem 2rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      box-shadow: 0 4px 20px var(--primary-glow);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px var(--primary-glow);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      padding: 0.9rem 2rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .play-icon {
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links a:not(.btn-signup) {
+        display: none;
+      }
+      .cta-buttons {
+        flex-direction: column;
+      }
+      .btn-primary, .btn-secondary {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
 <body>
- <!-- Navigation Bar -->
-    <nav>
-        <div class="logo">
-            <!-- Replace with your logo image -->
-            <img src="source/logo.jpg" alt="" style="width: 60px; height: 60px;"> 
-            AI Billing
+
+  <div class="ambient-glow"></div>
+
+  <!-- Navigation Bar -->
+  <nav>
+    <a href="#" class="logo">
+      <div class="logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+        </svg>
+      </div>
+      AI Billing
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#contact">Contact</a>
+      <a href="#signup" class="btn-signup">Sign Up</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="hero">
+    <div class="badge">
+      <span class="badge-dot"></span> Next-Gen Automation
+    </div>
+    
+    <h1>
+      <span class="gradient-text">AI Power Billing System</span>
+    </h1>
+    <p class="subtitle">Supercharge your cash flow with voice-driven follow-ups and frictionless intelligent PDF invoicing.</p>
+
+    <div class="features-container">
+      <!-- Box 1: AI Voice Message -->
+      <a href="AI_voice_message.html" class="card-link">
+        <div class="feature-card">
+          <div class="card-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </div>
+          <h3>AI Voice Message</h3>
+          <p>Automate client communications and trigger real-time payment follow-ups with human-grade voice workflows.</p>
         </div>
-        <div class="nav-links">
-            <a href="#">Learn More</a>
-            <a href="#">Contact</a>
-            <a href="#">Sign Up</a>
-        </div>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="hero">
-        <h1>AI Power Billing System</h1>
-
-       
-        <div class="features-container">
-            <!-- Box 1: AI Voice Message -->
-              <a href="AI_voice_message.html" class="card-link">
-            <div class="feature-card">
-                <div class="card-icon">
-                    <!-- Replace with your actual icon source -->
-                    <img src="source/voice.jpg" alt="AI Voice Message">
-                </div>
-                <h3>AI Voice Message</h3>
-                <p>Automate communications and re-trigger application.</p>
-            </div>
-         </a>
-
-            <!-- Box 2: Bills -->
-             <a href="Pdf_bills.html" class="card-link">
-            <div class="feature-card">
-                <div class="card-icon">
-                    <!-- Replace with your actual icon source -->
-                    <img src="source/bills.jpg" alt="Bills">
-                </div>
-                <h3>Bills</h3>
-                <p>Streamline invoicing and maintain competition.</p>
-            </div>
-        </div>
-
       </a>
 
-        <!-- Call to Action Buttons -->
-        <div class="cta-buttons">
-            <a href="#" class="btn-learn">Learn More</a>
-            <a href="#" class="btn-demo">
-                <span class="play-icon">▶</span> Watch Demo
-            </a>
+      <!-- Box 2: Bills -->
+      <a href="Pdf_bills.html" class="card-link">
+        <div class="feature-card">
+          <div class="card-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+          </div>
+          <h3>Smart PDF Bills</h3>
+          <p>Streamline invoicing pipelines, auto-reconcile receipts, and minimize manual accounting overhead.</p>
         </div>
-    </main>
- </body>
- </html>
+      </a>
+    </div>
+
+    <!-- Call to Action Buttons -->
+    <div class="cta-buttons">
+      <a href="#learn-more" class="btn-primary">
+        Get Started Free
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+      <a href="#demo" class="btn-secondary">
+        <span class="play-icon">▶</span> Watch Demo
+      </a>
+    </div>
+  </main>
+</body>
+</html>
